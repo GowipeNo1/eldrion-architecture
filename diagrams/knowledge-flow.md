@@ -33,9 +33,11 @@ graph TD
     Cal --> |Adjust weights based on success rate| CB
     Decay --> |Reduce weights of obsolete items| CB
 
-    %% Delivery to agent
-    CB --> |Calibrated Context Payload| Core["Intelligence Core (MCP Tools)"]
+    %% Parallel Delivery
+    CB --> |Calibrated Context Payload| Core["Intelligence Core (MCP/Agents)"]
+    CB --> |Calibrated Context Payload| Prod["Products (Client Runtimes)"]
     Core --> |Injected Prompt Context| Agent["AI Developer Agent Workspace"]
+    Prod --> |Dynamic Feature Gating| UI["End-User Client Interfaces"]
 
     %% Styling
     style DevTasks fill:#4b5563,stroke:#1f2937,stroke-width:1px,color:#ffffff
@@ -45,4 +47,6 @@ graph TD
     style CB fill:#b91c1c,stroke:#7f1d1d,stroke-width:2px,color:#ffffff
     style Core fill:#d97706,stroke:#78350f,stroke-width:2px,color:#ffffff
     style Agent fill:#111827,stroke:#000000,stroke-width:2px,color:#ffffff
+    style Prod fill:#1d4ed8,stroke:#172554,stroke-width:2px,color:#ffffff
+    style UI fill:#2563eb,stroke:#1e3a8a,stroke-width:2px,color:#ffffff
 ```

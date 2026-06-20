@@ -16,27 +16,25 @@ To support the introduction of future products (EduAttend, Product A, Product B)
 
 ## Decision
 
-We establish a formal, unidirectional three-level architectural hierarchy for the Eldrion platform. The hierarchy enforces a strict dependency flow: higher levels consume services from lower levels, and no lower level may directly reference or call a higher level.
+We establish a formal, directional three-level architectural hierarchy for the Eldrion platform. The hierarchy enforces a strict dependency flow: consumers (Level 3) consume reasoning services from cognition (Level 2), and no component may directly access the passive storage layer (Knowledge Base) except the cognition engine itself.
 
 ### 1. The Eldrion Platform Hierarchy
 
 ```text
 Level 1: [ Eldrion Architecture ]
              (Governance, Blueprints, Strategy)
-                       │
+                       │ (governs rules of)
                        ▼
-Level 2: [ Eldrion Platform Components ]
-             ├── Eldrion Intelligence Core (Orchestration & Workflows)
-             │         │
-             │         ▼
-             ├── Eldrion Company Brain (Reasoning & Context Routing)
-             │         │
-             │         ▼
-             └── Eldrion Knowledge Base (Passive Memory Storage)
-                       │
-                       ▼
-Level 3: [ Eldrion Products / Consumers ]
-             (Attendance SRM, EduAttend, Future Applications)
+Level 2: [ Platform Core Components ]
+             ├── Eldrion Knowledge Base (Passive Memory Storage)
+             │         ▲
+             │         │ (disk I/O)
+             └── Eldrion Company Brain (Reasoning & Cognition - Port 8090)
+                       ▲                      ▲
+                       │ (HTTP REST)          │ (HTTP REST)
+Level 3: [ Platform Consumers ]               │
+             ├── Products (Attendance SRM, EduAttend...)
+             └── Eldrion Intelligence Core (Execution: Agents, Workflows, MCP)
 ```
 
 ---
@@ -44,44 +42,47 @@ Level 3: [ Eldrion Products / Consumers ]
 ## Component Responsibilities
 
 ### Level 1: Eldrion Architecture
-* **Purpose:** Ecosystem-level blueprints, standards, governance, and strategy.
+* **Purpose:** Constitutional layer. Ecosystem-level blueprints, standards, governance, and strategy.
 * **Responsibilities:**
   - Establishes repository boundaries and structural standards.
   - Defines naming conventions for decision records, skills, instincts, and files.
   - Governs platform roadmap, deployment guidelines, and cross-repo interfaces.
 * **Runtime Constraints:** Contains **no execution code**, runtime config, or telemetry.
 
-### Level 2: Platform Components
+### Level 2: Platform Core Components
 
-#### A. Eldrion Intelligence Core
-* **Purpose:** Agent execution, workflow orchestration, and tooling integrations.
-* **Responsibilities:**
-  - Manages AI agent runtimes, planners, and task coordinators.
-  - Hosts MCP (Model Context Protocol) servers to expose platform capability endpoints.
-  - Executes long-running automation workflows (e.g. PR reviews, data synchronizations).
-* **Runtime Constraints:** Relies on Company Brain APIs for reasoning and does not access the Knowledge Base directly.
-
-#### B. Eldrion Company Brain
-* **Purpose:** Standalone reasoning, context evaluation, and analytics service.
-* **Responsibilities:**
-  - Exposes FastAPI endpoints (default: port `8090`) for routing, calibration, decay, and observatory metrics.
-  - Houses the context routing algorithms, Platt calibration engines, and memory decay calculations.
-  - Serves as the primary operational gateway accessing the passive Knowledge Base filesystem.
-* **Runtime Constraints:** Communicates with client portals exclusively over authenticated HTTP REST APIs.
-
-#### C. Eldrion Knowledge Base
+#### A. Eldrion Knowledge Base (Memory)
 * **Purpose:** Canonical passive memory layer.
 * **Responsibilities:**
   - Hosts markdown ADR records, failure profiles, instinct rules, and skill definitions.
   - Stores passive JSON schemas and telemetry logs (historical runs, decay stats, analytics reports).
 * **Runtime Constraints:** Contains **no runtime code** or execution engines. Accessed primarily by Company Brain.
 
-### Level 3: Eldrion Products / Consumers
+#### B. Eldrion Company Brain (Cognition)
+* **Purpose:** Standalone reasoning, context evaluation, and analytics service.
+* **Responsibilities:**
+  - Exposes FastAPI endpoints (default: port `8090`) for routing, calibration, decay, and observatory metrics.
+  - Houses the context routing algorithms, Platt calibration engines, and memory decay calculations.
+  - Serves as the primary operational gateway accessing the passive Knowledge Base filesystem.
+* **Runtime Constraints:** Communicates with consumers exclusively over authenticated HTTP REST APIs.
+
+### Level 3: Platform Consumers
+
+#### A. Products (Applications)
 * **Purpose:** End-user client portals (e.g., Attendance SRM, EduAttend, Future Products).
 * **Responsibilities:**
   - Implement client-facing workflows (timetables, biometrics, student dashboards).
-  - Interact with platform intelligence core or company brain exclusively through standard HTTP/HTTPS API gateways.
+  - Interact with Company Brain directly for reasoning (via HTTP REST on Port 8090) without routing through the agent/workflow layer.
 * **Runtime Constraints:** Must **never** directly access the Knowledge Base filesystem or run local context routing engines.
+
+#### B. Eldrion Intelligence Core (Execution)
+* **Purpose:** Agent execution, workflow orchestration, and tooling integrations.
+* **Responsibilities:**
+  - Manages AI agent runtimes, planners, and task coordinators.
+  - Hosts MCP (Model Context Protocol) servers to expose platform capability endpoints.
+  - Executes long-running automation workflows (e.g. PR reviews, data synchronizations).
+  - Consumes Company Brain APIs directly for context routing and retrieval checks.
+* **Runtime Constraints:** Relies on Company Brain APIs for reasoning and does not access the Knowledge Base directly. Does not own or lock reasoning logic.
 
 ---
 

@@ -5,23 +5,21 @@
 
 ## 1. Ecosystem Topology
 
-The Eldrion platform is organized as a decoupled, directional stack where each tier has isolated concerns and exposes clean interfaces to the layers above it.
+The Eldrion platform is organized as a decoupled, directional architecture where the standalone reasoning service (Company Brain) sits between the consumers (Products and Intelligence Core) and passive memory storage (Knowledge Base).
 
 ```text
-                  [ Products / Consumers ]
-                      (Attendance SRM)
-                             │
-                             ▼
-                 [ Eldrion Intelligence Core ]
-               (Workflows, Orchestration, MCP)
-                             │
-                             ▼
-                  [ Eldrion Company Brain ]
-               (Reasoning, Context Routing, API)
-                             │
-                             ▼
-                  [ Eldrion Knowledge Base ]
-                   (Passive Storage Layer)
+  [ Product clients ]             [ Intelligence Core ]
+   (Attendance SRM)                (Agents & Workflows)
+           │                                │
+           │ (HTTP REST)                    │ (HTTP REST)
+           └───────────────┬────────────────┘
+                           ▼
+               [ Eldrion Company Brain ]
+             (Reasoning, Context Routing, API)
+                           │
+                           ▼ (disk I/O)
+               [ Eldrion Knowledge Base ]
+                 (Passive Storage Layer)
 ```
 
 ---
@@ -30,16 +28,17 @@ The Eldrion platform is organized as a decoupled, directional stack where each t
 
 ### 2.1 Dependency Flow (Strictly Downward)
 Dependencies flow in a strictly downward direction:
-* **Products** depend on the APIs exposed by **Intelligence Core** or **Company Brain**.
-* **Intelligence Core** depends on **Company Brain** APIs to calibrate reasoning, evaluate task contexts, and query skills.
-* **Company Brain** depends on the **Knowledge Base** directory structure to query ADR files, read schemas, and update telemetry JSON databases.
+* **Products** depend directly on the HTTP REST APIs exposed by **Company Brain**. They have no dependency on the agent runtime/MCP stack of the Intelligence Core.
+* **Intelligence Core** depends on **Company Brain** APIs to retrieve contexts, decay parameters, and calibrate reasoning models during automated workflows.
+* **Company Brain** depends on the **Knowledge Base** directory structure to query schemas, ADR files, and write telemetry logs.
 * **Knowledge Base** has zero dependencies on any upper layer; it is completely self-contained.
 
 ### 2.2 Data Flow
-Data flows bidirectionally across clear API and system boundaries:
-* **North-to-South (Execution Contexts):** Task specifications, user roles, and operation telemetry are sent down from the Products tier through the Intelligence Core to the Company Brain.
-* **South-to-North (Reasoning & Prompts):** Calibrated confidence curves, selected active skills/instincts, and retrieved decision records are assembled in Company Brain and returned up the stack.
-* **Storage Syncs (Background Writes):** Telemetry updates, task execution logs, and memory decay states are written directly to the Knowledge Base filesystem by the Company Brain and synced to GitHub via Daily Sync pipelines in the Intelligence Core.
+Data flows bidirectionally across clear network and filesystem boundaries:
+* **North-to-South (Execution Contexts):** Task specifications and execution feedback are sent down from the Products or the Intelligence Core directly to the Company Brain API endpoints.
+* **South-to-North (Reasoning & Prompts):** Selected ADRs, failures, instincts, and calibrated skill weights are assembled in Company Brain and returned up to the consumer.
+* **Storage Writes (Operational Logs):** Telemetry updates, task logs, and dynamic registry weights are written directly to the Knowledge Base filesystem by the Company Brain.
+* **Sync Pipelines:** Intelligence Core daily sync workflows commit and push telemetry changes in Knowledge Base to the remote repository.
 
 ### 2.3 Ownership Boundaries
 * **Product Repositories:** Owned by product developers (e.g. EduAttend team, Attendance SRM team). Focus is entirely on user experience, business databases, and feature workflows.

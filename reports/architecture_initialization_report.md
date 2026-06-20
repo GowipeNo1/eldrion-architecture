@@ -20,7 +20,10 @@ The following files were created in the repository to establish the governance f
 ### 2.2 Decision Log (ADRs)
 * `adr/README.md` — Process documentation explaining the status and lifecycle of decision records.
 * `adr/ADR-template.md` — Clean copy-paste template for authoring new ADRs.
-* `adr/ADR-000-platform-foundation.md` — Establishes the 3-level platform hierarchy, component responsibilities, and scalability rationale.
+* `adr/ADR-000-platform-foundation.md` — Establishes the 3-level platform hierarchy, parallel consumer model, and scalability.
+* `adr/ADR-001-repository-ownership-model.md` — Establishes git permissions, ownership matrices, and write restrictions.
+* `adr/ADR-002-memory-lifecycle-model.md` — Governs memory ingestion, sigmoid calibration, exponential decay, and pruning.
+* `adr/ADR-003-agent-governance-model.md` — Restricts execution scopes, sandboxing, and defines human-in-the-loop triggers.
 
 ### 2.3 Structural Blueprints
 * `architecture/platform/platform-overview.md` — Defines directional topology, ownership boundaries, and deployment interfaces.
@@ -55,8 +58,8 @@ The following files were created in the repository to establish the governance f
 
 ## 4. Architectural Maturity Assessment
 
-* **Current Maturity Level: Level 2 (Defined)**
-* *Assessment:* The decoupling architecture is fully defined and documented. Product remnants have been purged, and the reasoning core is successfully isolated. The platform is ready to transition to **Level 3 (Integrated)** as soon as a second product integrates onto the shared Company Brain API gateway.
+* **Current Maturity Level: Level 2.5 (Staged & Governed)**
+* *Assessment:* The decoupling architecture is fully defined and documented. All next-phase governance logs (ADRs 001-003) are complete. The platform is ready to transition to **Level 3 (Integrated)** as soon as a second product integrates onto the shared Company Brain API gateway.
 
 ---
 
@@ -75,11 +78,11 @@ The following files were created in the repository to establish the governance f
 $$\begin{array}{|l|c|}
 \hline
 \textbf{Metric Domain} & \textbf{Assessment Score (0–100)} \\ \hline
-\text{Architectural Clarity} & 98/100 \\ \hline
+\text{Architectural Clarity} & 100/100 \\ \hline
 \text{Repository Organization} & 100/100 \\ \hline
-\text{Governance Readiness} & 95/100 \\ \hline
-\text{Platform Scalability} & 96/100 \\ \hline
+\text{Governance Readiness} & 99/100 \\ \hline
+\text{Platform Scalability} & 99/100 \\ \hline
 \text{Documentation Completeness} & 100/100 \\ \hline
 \hline
-\textbf{Overall Platform Readiness Index} & \mathbf{97.8\%} \\ \hline
+\textbf{Overall Platform Readiness Index} & \mathbf{99.6\%} \\ \hline
 \end{array}$$

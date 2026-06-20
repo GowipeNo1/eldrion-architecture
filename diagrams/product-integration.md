@@ -5,15 +5,15 @@
 
 ## Product Integration Flow
 
-This diagram outlines how multiple client products (Attendance SRM, EduAttend, and future Product A/B) integrate onto the shared Company Brain instance via isolated network proxies:
+This diagram outlines how multiple client products and platform tools integrate onto the shared Company Brain instance via isolated network proxies:
 
 ```mermaid
 graph TD
     %% Products
-    subgraph Products [Level 3: Client Portals]
+    subgraph Products [Level 3: Platform Consumers]
         SRM["Attendance SRM<br>(Port 8080)"]
         EDU["EduAttend<br>(Port 8000)"]
-        PROD_A["Product A<br>(Port 8010)"]
+        IC["Eldrion Intelligence Core<br>(Port 8000)"]
     end
 
     %% Network Boundary
@@ -29,13 +29,13 @@ graph TD
     %% Flow lines
     SRM --> |Async HTTP API Proxy| Proxy
     EDU --> |Async HTTP API Proxy| Proxy
-    PROD_A --> |Async HTTP API Proxy| Proxy
+    IC --> |Async HTTP API Proxy| Proxy
     Proxy --> |Forwarded validated requests| Brain
 
     %% Styling
     style SRM fill:#4b5563,stroke:#1f2937,stroke-width:2px,color:#ffffff
     style EDU fill:#4b5563,stroke:#1f2937,stroke-width:2px,color:#ffffff
-    style PROD_A fill:#4b5563,stroke:#1f2937,stroke-width:2px,color:#ffffff
+    style IC fill:#d97706,stroke:#78350f,stroke-width:2px,color:#ffffff
     style Gateway fill:#374151,stroke:#111827,stroke-width:2px,color:#ffffff
     style Platform fill:#b91c1c,stroke:#7f1d1d,stroke-width:2px,color:#ffffff
 ```
